@@ -145,7 +145,13 @@ const playIntro = (whenDone) => {
 
   const end = onceNearEnd(introVideo, () => {
     intro.classList.add("intro--leaving");
-    setTimeout(() => (intro.style.display = "none"), FADE_MS);
+    setTimeout(() => {
+      intro.style.display = "none";
+      // let go of the video so a phone frees its decoder and memory before the
+      // confetti, montage and song start
+      introVideo.removeAttribute("src");
+      introVideo.load();
+    }, FADE_MS);
     whenDone();
   });
 
