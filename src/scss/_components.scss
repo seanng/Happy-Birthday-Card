@@ -201,17 +201,10 @@
   background-image: url("../resources/img/gift.svg");
 }
 
-.door-in,
-.door-out {
-  background-image: url("../resources/img/door.svg");
-}
-
 //ROOMS
 
 .darkroom,
-.giftroom,
-.empty-room,
-.hallway {
+.empty-room {
   text-align: center;
   position: absolute;
   height: 100vh;
@@ -222,9 +215,10 @@
   background-color: #000;
 }
 
-// Intro video, played full screen after the light bulb is clicked. It is
-// vertical: on a portrait screen it fills the screen (trimming the edges a
-// little), on a landscape one it shows whole with black at the sides.
+// Intro video, played full screen over the room after the light bulb is
+// clicked. It is vertical: on a portrait screen it fills the screen (trimming
+// the edges a little); on a landscape one it shows whole, with the room's
+// background on either side.
 .intro {
   position: fixed;
   inset: 0;
@@ -232,7 +226,6 @@
 
   display: none;
   opacity: 0;
-  background-color: #000;
   transition: opacity 1s ease-in-out;
 
   &--visible {
@@ -255,11 +248,10 @@
   }
 }
 
-.giftroom {
-  background-color: #141852;
-}
-
-.empty-room {
+// The lit room and the party scene behind it share the ROOM_BACKGROUND photo,
+// so when the room fades away after the gift only the balloons and flags appear.
+.empty-room,
+.content {
   // keeps the white text readable over the bright photo
   text-shadow: 0 0 1rem rgba(0, 0, 0, 0.9), 0 0.2rem 0.4rem rgba(0, 0, 0, 0.7);
   background-color: #141852;
@@ -270,30 +262,9 @@
   background-size: cover;
 }
 
-.hallway {
-  background-image: radial-gradient(transparent, #000),
-    url(../resources/img/Hallway.svg);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-
-  overflow: hidden;
-}
-
-.giftroom,
-.content {
-  background-image: radial-gradient(transparent, rgba(0, 0, 0, 0.65)),
-    url(../resources/img/bedroom.svg);
-  background-position: 70%;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
 // TEXT CONTAINERS
 
 .bb-text,
-.gift-text,
-.hall-text,
 .room-text {
   @include position(20%, 50%, -50%, -50%);
 

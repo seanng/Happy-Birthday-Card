@@ -85,10 +85,10 @@ const fadeInAudio = (audio, ms) => {
   requestAnimationFrame(step);
 };
 
-// onceNearEnd() calls `fn` once, FADE_MS before the video ends, or straight away
+// onceNearEnd() calls `fn` once, `leadMs` before the video ends, or straight away
 // if the video errors or cannot play.
 
-const onceNearEnd = (video, fn) => {
+const onceNearEnd = (video, fn, leadMs = FADE_MS) => {
   let called = false;
   const call = () => {
     if (called) return;
@@ -96,7 +96,7 @@ const onceNearEnd = (video, fn) => {
     fn();
   };
   video.addEventListener("timeupdate", () => {
-    if (video.duration && video.currentTime >= video.duration - FADE_MS / 1000)
+    if (video.duration && video.currentTime >= video.duration - leadMs / 1000)
       call();
   });
   video.addEventListener("ended", call);
@@ -104,20 +104,19 @@ const onceNearEnd = (video, fn) => {
   return call;
 };
 
-// playIntro() fades the intro video in from black, then plays it. A second
-// before it ends it fades back out and `whenEnding` runs, so the bedroom can
-// fade in at the same time.
+// playIntro() fades the intro video in over the room, then plays it. A second
+// before it ends it starts fading out, and `whenDone` runs.
 
-const playIntro = (whenEnding) => {
+const playIntro = (whenDone) => {
   if (!introVideo) {
-    whenEnding();
+    whenDone();
     return;
   }
 
-  const fadeOut = onceNearEnd(introVideo, () => {
+  const end = onceNearEnd(introVideo, () => {
     intro.classList.add("intro--leaving");
     setTimeout(() => (intro.style.display = "none"), FADE_MS);
-    whenEnding();
+    whenDone();
   });
 
   intro.style.display = "block";
@@ -127,7 +126,7 @@ const playIntro = (whenEnding) => {
 
   setTimeout(() => {
     const playing = introVideo.play();
-    if (playing) playing.catch(fadeOut);
+    if (playing) playing.catch(end);
   }, FADE_MS);
 };
 
@@ -211,24 +210,23 @@ export const animate = function () {
   button.addEventListener("click", function () {
     if (button.classList.contains("switch")) {
       /*
-              When the switch is pressed, the intro video fades in from black in the dark room and
-              plays. As it fades out, the black div wipes out and the room scene appears, signifying
-              that the lights are on. Then the msgs are displayed, after which the gift button appears.
+              When the switch is pressed, the dark room fades away to the lit room (the lights are
+              on) while the intro video fades in over it, both over FADE_MS. The video plays and
+              fades out as it ends; then the msgs are displayed, after which the gift button appears.
           */
 
       light.play();
       hideButton();
       prime(introVideo);
+      darkroom.style.transition = `opacity ${FADE_MS}ms ease-in-out`;
+      darkroom.style.opacity = "0";
+      setTimeout(() => (darkroom.style.display = "none"), FADE_MS);
 
       playIntro(() => {
-        transition(darkroom);
         CTAtext.innerHTML = "點一下禮物";
-        setTimeout(function () {
-          button.classList.add("gift");
-          button.classList.remove("switch");
-          darkroom.style.display = "none";
-          readMsg(roomText);
-        }, 4000);
+        button.classList.add("gift");
+        button.classList.remove("switch");
+        setTimeout(() => readMsg(roomText), 1000);
       });
     } else if (button.classList.contains("gift")) {
       /*
