@@ -87,3 +87,27 @@
 .move-up {
   animation: move-up var(--readTime) linear 3s;
 }
+
+@keyframes float {
+  0% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  100% {
+    transform: translateY(-1rem) rotate(4deg);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-0.8rem);
+  }
+  40%,
+  80% {
+    transform: translateX(0.8rem);
+  }
+}

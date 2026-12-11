@@ -4,5 +4,6 @@
   "PIC": "sample-pic.jpeg",
   "HBD_MSG": "生日快樂！",
   "SCROLL_MSG": "sample-scroll.txt",
-  "OPEN_DATE": "2026-12-10"
+  "PASSWORD": "1210",
+  "PASSWORD_HINT": "一個你一定知道的日子（MMDD）"
 }

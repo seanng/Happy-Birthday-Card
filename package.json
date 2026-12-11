@@ -12,8 +12,9 @@
     "watch:parcel": "parcel src/index.html",
     "build:parcel": "parcel build src/index.html",
     "watch": "npm-run-all init-index watch:parcel",
-    "build": "npm-run-all init-index build:parcel",
-    "init-index": "node builder/init.js"
+    "build": "npm-run-all init-index build:parcel build:static",
+    "init-index": "node builder/init.js",
+    "build:static": "node -e \"require('fs').copyFileSync('src/robots.txt','dist/robots.txt')\""
   },
   "repository": {
     "type": "git",

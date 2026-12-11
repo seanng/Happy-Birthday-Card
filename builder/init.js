@@ -2,7 +2,7 @@ const axios = require("axios").default;
 const path = require("path");
 const fs = require("fs");
 const setPic = require("./getPic");
-const genIndex = require("./genIndex");
+const { genIndex } = require("./genIndex");
 const {
   generateMarkupLocal,
   generateMarkupRemote,
@@ -11,6 +11,8 @@ const config = require("../card.config.json");
 
 if (!config.NAME) throw new Error("Please specify NAME in card.config.json.");
 if (!config.PIC) throw new Error("Please specify PIC in card.config.json.");
+if (!config.PASSWORD)
+  throw new Error("Please specify PASSWORD in card.config.json.");
 
 const isUrl = (value) => /^https?:\/\//.test(value);
 
