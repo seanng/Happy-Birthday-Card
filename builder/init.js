@@ -7,59 +7,47 @@ const {
   generateMarkupLocal,
   generateMarkupRemote,
 } = require("./generateMarkup");
+const config = require("../card.config.json");
 
-require("dotenv").config();
+if (!config.NAME) throw new Error("Please specify NAME in card.config.json.");
+if (!config.PIC) throw new Error("Please specify PIC in card.config.json.");
 
-if (!process.env.NAME) throw new Error("Please specify NAME in environment.");
-if (!process.env.PIC) throw new Error("Please specify PIC in environment.");
+const isUrl = (value) => /^https?:\/\//.test(value);
 
-const picPath = process.env.PIC;
-const msgPath = process.env.SCROLL_MSG;
-
-//Local initialization
-const setLocalData = async () => {
-  try {
-    const pic = path.join(__dirname, "../local/", picPath);
-    let markup = "";
-    if (msgPath) {
-      const text = fs.readFileSync(path.join(__dirname, "../local/", msgPath), {
-        encoding: "utf-8",
-      });
-      markup = generateMarkupLocal(text);
-    }
-    await setPic(pic);
-    genIndex(markup);
-  } catch (e) {
-    throw new Error(e.message);
-  }
+// PIC: a file in ./local, or a web url of an image
+const loadPic = async (pic) => {
+  if (!isUrl(pic)) return path.join(__dirname, "../local/", pic);
+  const res = await axios.get(pic, { responseType: "arraybuffer" });
+  return res.data;
 };
 
-//Remote initialization
-const setRemoteData = async () => {
-  try {
-    let res = await axios.get(picPath, {
-      responseType: "arraybuffer",
+// SCROLL_MSG: a .txt file in ./local, or the url of a telegra.ph article
+const loadScrollMarkup = async (msg) => {
+  if (!msg) return "";
+  if (!isUrl(msg)) {
+    const text = fs.readFileSync(path.join(__dirname, "../local/", msg), {
+      encoding: "utf-8",
     });
-    const pic = res.data;
-    let markup = "";
-    if (msgPath) {
-      const article = msgPath.split("/").pop();
-      res = await axios.get(
-        `https://api.telegra.ph/getPage/${article}?return_content=true`
-      );
-      const { content } = res.data.result;
-      markup = content.reduce(
-        (string, node) => string + generateMarkupRemote(node),
-        ""
-      );
-    }
-    await setPic(pic);
-    genIndex(markup);
-  } catch (e) {
-    throw new Error(e.message);
+    return generateMarkupLocal(text);
   }
+  const article = msg.split("/").pop();
+  const res = await axios.get(
+    `https://api.telegra.ph/getPage/${article}?return_content=true`
+  );
+  const { content } = res.data.result;
+  return content.reduce(
+    (string, node) => string + generateMarkupRemote(node),
+    ""
+  );
 };
 
-if (process.argv[2] === "--local") setLocalData();
-else if (process.argv[2] === "--remote") setRemoteData();
-else console.log("Fetch mode not specified.");
+const init = async () => {
+  const markup = await loadScrollMarkup(config.SCROLL_MSG);
+  await setPic(await loadPic(config.PIC));
+  genIndex(markup, config);
+};
+
+init().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -11,10 +11,9 @@
   "scripts": {
     "watch:parcel": "parcel src/index.html",
     "build:parcel": "parcel build src/index.html",
-    "init-index-local": "node builder/init.js --local",
-    "init-index-remote": "node builder/init.js --remote",
-    "watch": "npm-run-all init-index-local watch:parcel",
-    "build": "npm-run-all init-index-remote build:parcel"
+    "watch": "npm-run-all init-index watch:parcel",
+    "build": "npm-run-all init-index build:parcel",
+    "init-index": "node builder/init.js"
   },
   "repository": {
     "type": "git",
@@ -39,7 +38,6 @@
   },
   "dependencies": {
     "axios": "^0.27.2",
-    "dotenv": "^7.0.0",
     "npm-run-all": "^4.1.5",
     "sharp": "^0.30.7"
   }
