@@ -152,29 +152,19 @@
   }
 }
 
-// SCROLL
+// MESSAGE VIDEO (after the confetti)
 
-.scroll {
-  position: relative;
-  overflow-y: hidden;
-  height: 70%;
-  width: 80%;
-  font-size: 2.4rem;
+.message-video {
+  display: block;
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 1.6rem;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
 
-  @media (max-width: 800px) {
-    // width: 60%;
-    height: 60%;
+  &--visible {
+    opacity: 1;
   }
-
-  @media (max-width: 500px) {
-    height: 80%;
-    font-size: 2.2rem;
-  }
-}
-
-.text {
-  @include position(50%, 0, 0, 0);
-  text-align: center;
 }
 
 // BUTTONS
@@ -219,7 +209,6 @@
 //ROOMS
 
 .darkroom,
-.flash,
 .giftroom,
 .empty-room,
 .hallway {
@@ -233,13 +222,52 @@
   background-color: #000;
 }
 
-.flash {
-  background-color: #fff;
+// Intro video, played full screen after the light bulb is clicked. It is
+// vertical: on a portrait screen it fills the screen (trimming the edges a
+// little), on a landscape one it shows whole with black at the sides.
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+
+  display: none;
+  opacity: 0;
+  background-color: #000;
+  transition: opacity 1s ease-in-out;
+
+  &--visible {
+    opacity: 1;
+  }
+
+  &--leaving {
+    opacity: 0;
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    @media (orientation: landscape) {
+      object-fit: contain;
+    }
+  }
 }
 
-.giftroom,
-.empty-room {
+.giftroom {
   background-color: #141852;
+}
+
+.empty-room {
+  // keeps the white text readable over the bright photo
+  text-shadow: 0 0 1rem rgba(0, 0, 0, 0.9), 0 0.2rem 0.4rem rgba(0, 0, 0, 0.7);
+  background-color: #141852;
+  background-image: radial-gradient(transparent, rgba(0, 0, 0, 0.65)),
+    url(../room-background.jpeg);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .hallway {
@@ -252,7 +280,6 @@
   overflow: hidden;
 }
 
-.empty-room,
 .giftroom,
 .content {
   background-image: radial-gradient(transparent, rgba(0, 0, 0, 0.65)),
@@ -367,12 +394,7 @@
   justify-content: center;
   padding: 2rem;
 
-  background-color: #141852;
-  background-image: radial-gradient(rgba(20, 24, 82, 0.55), rgba(0, 0, 0, 0.9)),
-    url(../resources/img/bedroom.svg);
-  background-position: 70%;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background-color: #000;
 
   text-align: center;
   transition: opacity 1.5s ease-in;
@@ -388,17 +410,6 @@
     align-items: center;
     gap: 1.6rem;
     width: min(44rem, 100%);
-  }
-
-  &__icon {
-    width: 9rem;
-    animation: float 2.5s ease-in-out infinite alternate;
-  }
-
-  &__title {
-    font-size: 3.2rem;
-    font-weight: normal;
-    line-height: 1.4;
   }
 
   &__prompt {

@@ -2,8 +2,10 @@
   "NAME": "Janet",
   "NICKNAME": "",
   "PIC": "sample-pic.jpeg",
+  "ROOM_BACKGROUND": "infinite-crystal.jpeg",
   "HBD_MSG": "生日快樂！",
-  "SCROLL_MSG": "sample-scroll.txt",
+  "INTRO_VIDEO": "intro.mp4",
+  "MESSAGE_VIDEO": "",
   "PASSWORD": "1210",
   "PASSWORD_HINT": "一個你一定知道的日子（MMDD）"
 }

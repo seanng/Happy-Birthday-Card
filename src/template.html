@@ -25,9 +25,6 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Courgette&family=LXGW+WenKai+TC&display=swap" rel="stylesheet" />
 
-  <!--Generated Read Time Var-->
-  {{^READ_TIME}}
-
   <link rel="stylesheet" href="./scss/main.scss" />
 
   <!-- Favicon -->
@@ -45,10 +42,6 @@
 <body>
   <!-- Sfx calling -->
 
-  <audio class="blast-aud">
-    <source src="./resources/sfx/blast.mp3" type="audio/mpeg" />
-    Your browser does not support the audio element.
-  </audio>
   <audio class="hbd-aud">
     <source src="./resources/sfx/hbd.mp3" type="audio/mpeg" />
     Your browser does not support the audio element.
@@ -85,13 +78,9 @@
       </div>
     </div>
 
-    <div class="frame frame2">
-      <div class="scroll">
-        <div class="text">{{^SCROLL_MSG}}</div>
-      </div>
-    </div>
+    <div class="frame frame2">{{^MESSAGE_VIDEO}}</div>
 
-    <div class="flash"></div>
+    <div class="intro">{{^INTRO_VIDEO}}</div>
 
     <div class="empty-room" lang="zh-Hant">
       <p class="room-text">咦？房間裡怎麼空空的？</p>
@@ -100,10 +89,9 @@
     </div>
 
     <div class="darkroom" lang="zh-Hant">
-      <p class="bb-text">嘿！</p>
-      <p class="bb-text">這裡怎麼那麼暗？</p>
+      <p class="bb-text">嘿！這裡怎麼那麼暗？</p>
       <p class="bb-text">
-        <span class="name">{{^NAME}}</span>！可以幫忙把燈打開嗎？
+        <span class="name">{{^NAME}}</span>！可以幫忙把燈和喇叭打開嗎？
       </p>
     </div>
 
@@ -112,10 +100,6 @@
 
     <div class="lock" lang="zh-Hant">
       <form class="lock__card" novalidate>
-        <img class="lock__icon" src="./resources/img/gift.svg" alt="" />
-        <h1 class="lock__title">
-          這是給 <span class="name">{{^NAME}}</span> 的驚喜
-        </h1>
         <p class="lock__prompt">輸入密碼才能打開喔</p>
         <input
           class="lock__input"

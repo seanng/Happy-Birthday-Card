@@ -6,3 +6,9 @@ dist/
 temp/
 src/index.html
 src/pic.jpeg
+src/intro.mp4
+src/message.mp4
+src/room-background.jpeg
+# originals too big for the repo; commit the web-ready .mp4 instead
+local/*.mov
+.DS_Store

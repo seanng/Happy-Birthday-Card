@@ -57,15 +57,6 @@
   }
 }
 
-@keyframes move-up {
-  0% {
-    transform: translateY(0);
-  }
-
-  100% {
-    transform: translateY(-100%);
-  }
-}
 
 // Dynamic Classes
 
@@ -84,18 +75,7 @@
   animation: read 4s linear 0s;
 }
 
-.move-up {
-  animation: move-up var(--readTime) linear 3s;
-}
 
-@keyframes float {
-  0% {
-    transform: translateY(0) rotate(-4deg);
-  }
-  100% {
-    transform: translateY(-1rem) rotate(4deg);
-  }
-}
 
 @keyframes shake {
   0%,
