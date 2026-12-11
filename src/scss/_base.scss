@@ -15,7 +15,16 @@ html {
   }
 }
 
+// once the card is open nothing on it needs scrolling; stop stray swipes
+// from moving the page (see lock.js)
+html.no-scroll,
+html.no-scroll body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
+  background-color: #000;
   color: #fff;
   font-family: "Courgette", "LXGW WenKai TC", cursive;
   // background-color: black;

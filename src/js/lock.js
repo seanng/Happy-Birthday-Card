@@ -20,9 +20,14 @@ export const lock = function (onUnlock) {
     input = screen.querySelector(".lock__input"),
     error = screen.querySelector(".lock__error");
 
+  const open = () => {
+    document.documentElement.classList.add("no-scroll");
+    onUnlock();
+  };
+
   if (sessionStorage.getItem(UNLOCK_KEY) === "1") {
     screen.remove();
-    onUnlock();
+    open();
     return;
   }
 
@@ -44,7 +49,7 @@ export const lock = function (onUnlock) {
       screen.classList.add("lock--open");
       setTimeout(() => {
         screen.remove();
-        onUnlock();
+        open();
       }, 1500);
       return;
     }

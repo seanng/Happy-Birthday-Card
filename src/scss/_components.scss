@@ -70,15 +70,17 @@
 
 // the birthday montage, shown whole (3:4) above the greeting
 .card-video {
-  position: relative;
-  z-index: 1; // above the balloon strings, so nothing covers the video
   display: flex;
   justify-content: center;
 
   video {
     display: block;
     height: 50vh;
+    height: 50dvh;
     max-width: 85vw;
+    // nothing to tap: no controls, menus or picture-in-picture on phones
+    pointer-events: none;
+    -webkit-touch-callout: none;
     object-fit: contain;
     border-radius: 1.6rem;
     box-shadow: 0 0.6rem 2.4rem rgba(0, 0, 0, 0.45);
@@ -93,12 +95,10 @@
   font-size: 2.4rem;
   padding: 0;
 
+  // on phones, small enough that each line of the greeting fits on one line
+  // (about 15 characters across 90% of the screen)
   @media (max-width: 800px) {
-    font-size: 3.4rem;
-  }
-
-  @media (max-width: 500px) {
-    font-size: 3rem;
+    font-size: min(3.4rem, 5.6vw);
   }
 }
 
@@ -147,6 +147,7 @@
   text-align: center;
   position: absolute;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
 }
 

@@ -17,7 +17,7 @@ const genIndex = function (config, videos) {
       : "",
     // the montage has no sound, so it is muted: phones then let it start without a tap
     CARD_VIDEO: videos.card
-      ? `<video src="./card.mp4" muted playsinline preload="auto"></video>`
+      ? `<video src="./card.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>`
       : "",
   };
 

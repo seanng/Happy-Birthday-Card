@@ -75,24 +75,13 @@ const unlockMusic = () => {
 
 // playInSync() starts the song and the montage together from the beginning.
 // Both are 44s long; each time the montage ends, both restart together, so they
-// stay in sync. If the browser still refuses the sound, it starts, in step with
-// the montage, on the next tap anywhere.
+// stay in sync.
 
 const playInSync = () => {
   music.currentTime = 0;
   music.muted = false;
   const playing = music.play();
-  if (playing)
-    playing.catch(() => {
-      document.addEventListener(
-        "pointerdown",
-        () => {
-          music.currentTime = cardVideo ? cardVideo.currentTime : 0;
-          music.play();
-        },
-        { once: true }
-      );
-    });
+  if (playing) playing.catch(() => {});
 
   if (cardVideo) {
     cardVideo.currentTime = 0;
@@ -100,6 +89,31 @@ const playInSync = () => {
     if (videoPlaying) videoPlaying.catch(() => {});
   }
 };
+
+// resumeIfStopped() restarts the song (and montage) at the montage's position if
+// the browser stopped either one, or refused the sound to begin with. It runs on
+// any tap and whenever the page comes back into view, once the card is showing.
+
+let cardShowing = false;
+
+const resumeIfStopped = () => {
+  if (!cardShowing) return;
+  if (cardVideo && cardVideo.paused && !cardVideo.ended) {
+    const videoPlaying = cardVideo.play();
+    if (videoPlaying) videoPlaying.catch(() => {});
+  }
+  if (music.paused) {
+    if (cardVideo) music.currentTime = cardVideo.currentTime;
+    music.muted = false;
+    const playing = music.play();
+    if (playing) playing.catch(() => {});
+  }
+};
+
+document.addEventListener("pointerdown", resumeIfStopped);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) resumeIfStopped();
+});
 
 // onceNearEnd() calls `fn` once, `leadMs` before the video ends, or straight away
 // if the video errors or cannot play.
@@ -179,6 +193,7 @@ const burstFromGift = (origin, ms) => {
 const showCard = () => {
   card.style.display = "flex";
 
+  cardShowing = true;
   playInSync();
   if (cardVideo) cardVideo.addEventListener("ended", playInSync);
   else music.loop = true;
