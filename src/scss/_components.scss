@@ -68,59 +68,21 @@
 
 // BIRTHDAY CARD
 
-.img-back {
+// the birthday montage, shown whole (3:4) above the greeting
+.card-video {
   position: relative;
-  background-color: #ffa8dc;
-  height: 20rem;
-  width: 20rem;
-  border-radius: 50%;
+  z-index: 1; // above the balloon strings, so nothing covers the video
+  display: flex;
+  justify-content: center;
 
-  @media (max-width: 800px) {
-    height: 35rem;
-    width: 35rem;
+  video {
+    display: block;
+    height: 50vh;
+    max-width: 85vw;
+    object-fit: contain;
+    border-radius: 1.6rem;
+    box-shadow: 0 0.6rem 2.4rem rgba(0, 0, 0, 0.45);
   }
-
-  @media (max-width: 500px) {
-    height: 20rem;
-    width: 20rem;
-  }
-}
-
-.bd-pic {
-  @include position;
-
-  height: 83.33333333%;
-  width: 83.33333333%;
-  overflow: hidden;
-
-  border-color: #fff;
-  border-style: dotted;
-  border-radius: 50%;
-
-  background-image: url(../pic.jpeg);
-  background-position: top;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
-.cap {
-  @include position(-15%, 50%, 0, 0);
-
-  height: 33.33333333%;
-}
-
-.confetti {
-  @include position;
-
-  height: 150%;
-  width: 150%;
-}
-
-.cake {
-  @include position(90%);
-
-  height: 70%;
-  width: 70%;
 }
 
 .HBD-text {
@@ -137,33 +99,6 @@
 
   @media (max-width: 500px) {
     font-size: 3rem;
-  }
-}
-
-.nickname {
-  font-size: 3.2rem;
-  padding: 0;
-
-  @media (max-width: 800px) {
-    font-size: 4.2rem;
-  }
-  @media (max-width: 500px) {
-    font-size: 3.8rem;
-  }
-}
-
-// MESSAGE VIDEO (after the confetti)
-
-.message-video {
-  display: block;
-  max-width: 90%;
-  max-height: 90%;
-  border-radius: 1.6rem;
-  opacity: 0;
-  transition: opacity 1s ease-in-out;
-
-  &--visible {
-    opacity: 1;
   }
 }
 
@@ -199,6 +134,10 @@
 
 .gift {
   background-image: url("../resources/img/gift.svg");
+
+  &--opening {
+    animation: gift-open 0.5s ease-in forwards;
+  }
 }
 
 //ROOMS
@@ -273,84 +212,6 @@
   width: 80vw;
   opacity: 0;
   font-size: 3.2rem;
-}
-
-// CANDLE -> https://codepen.io/rizqyhi/pen/BsAFn
-
-.velas {
-  background: #ffffff;
-  border-radius: 0.625rem;
-  position: absolute;
-  top: 70%;
-  left: 50%;
-  width: 1.5%;
-  height: 12%;
-  backface-visibility: hidden;
-}
-.velas:after,
-.velas:before {
-  background: rgba(255, 0, 0, 0.4);
-  content: "";
-  position: absolute;
-  width: 100%;
-  height: 5%;
-}
-.velas:after {
-  top: 25%;
-  left: 0;
-}
-.velas:before {
-  top: 45%;
-  left: 0;
-}
-
-/* Fire */
-
-.fuego {
-  border-radius: 100%;
-  position: absolute;
-  top: -50%;
-  left: 60%;
-  margin-left: -2.6px;
-  width: 100%;
-  height: 40%;
-}
-.fuego:nth-child(1) {
-  animation: fuego 2s 6.5s infinite;
-}
-.fuego:nth-child(2) {
-  animation: fuego 1.5s 6.5s infinite;
-}
-.fuego:nth-child(3) {
-  animation: fuego 1s 6.5s infinite;
-}
-.fuego:nth-child(4) {
-  animation: fuego 0.5s 6.5s infinite;
-}
-.fuego:nth-child(5) {
-  animation: fuego 0.2s 6.5s infinite;
-}
-
-/* Animation Fire */
-
-@keyframes fuego {
-  0%,
-  100% {
-    background: rgba(254, 248, 97, 0.5);
-    box-shadow: 0 0 250% 62.5% rgba(248, 233, 209, 0.2);
-    transform: scale(1);
-  }
-  50% {
-    background: rgba(255, 50, 0, 0.1);
-    box-shadow: 0 0 250% 125% rgba(248, 233, 209, 0.2);
-    transform: scale(0);
-  }
-}
-
-@keyframes in {
-  to {
-    transform: translateY(0);
-  }
 }
 
 // PASSWORD LOCK

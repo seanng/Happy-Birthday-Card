@@ -14,10 +14,10 @@ const blackText = document.querySelectorAll(".bb-text"), // msgs in the dark roo
   roomText = document.querySelectorAll(".room-text"), // msgs in the room scene
   CTAtext = document.querySelector(".btn-ref");
 
-// Elements in the party scene: frames[0] is the card, frames[1] holds the message video
+// Elements in the party scene: the card, with the birthday montage above the greeting
 
-const frames = document.querySelectorAll(".frame"),
-  messageVideo = document.querySelector(".message-video");
+const card = document.querySelector(".frame"),
+  cardVideo = document.querySelector(".card-video video");
 
 // Sfx files
 
@@ -26,6 +26,7 @@ const light = document.querySelector(".switch-aud"),
 
 const FADE_MS = 1000; // video fade in / out
 const CONFETTI_MS = 3000;
+const GIFT_OPEN_MS = 500; // matches the gift-open animation in _animations.scss
 
 //  readMsg() displays the paras in each scene successively. It takes an array of the para elements as input.
 
@@ -42,14 +43,6 @@ const readMsg = (text) => {
       }
     }, 5000 * i);
   }
-};
-
-// transition() is animation for change from one scene to another. It takes the current scene div element as input.
-
-const transition = (currentScene) => {
-  currentScene.classList.add("fade-in");
-  currentScene.style.opacity = "0";
-  hideButton();
 };
 
 const hideButton = () => {
@@ -70,19 +63,42 @@ const prime = (media) => {
   media.currentTime = 0;
 };
 
-// fadeInAudio() starts an audio element silently and raises its volume over `ms`.
-// (iOS ignores volume changes, so there it simply starts playing.)
+// unlockMusic() starts the birthday song silently. It is called inside the gift
+// click: a browser (an iPhone especially) only lets sound start from a tap, and
+// once the song is playing it may be unmuted later, when the card appears.
 
-const fadeInAudio = (audio, ms) => {
-  audio.volume = 0;
-  audio.play();
-  const start = performance.now();
-  const step = (now) => {
-    const progress = Math.min((now - start) / ms, 1);
-    audio.volume = progress;
-    if (progress < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+const unlockMusic = () => {
+  music.muted = true;
+  const playing = music.play();
+  if (playing) playing.catch(() => {});
+};
+
+// playInSync() starts the song and the montage together from the beginning.
+// Both are 44s long; each time the montage ends, both restart together, so they
+// stay in sync. If the browser still refuses the sound, it starts, in step with
+// the montage, on the next tap anywhere.
+
+const playInSync = () => {
+  music.currentTime = 0;
+  music.muted = false;
+  const playing = music.play();
+  if (playing)
+    playing.catch(() => {
+      document.addEventListener(
+        "pointerdown",
+        () => {
+          music.currentTime = cardVideo ? cardVideo.currentTime : 0;
+          music.play();
+        },
+        { once: true }
+      );
+    });
+
+  if (cardVideo) {
+    cardVideo.currentTime = 0;
+    const videoPlaying = cardVideo.play();
+    if (videoPlaying) videoPlaying.catch(() => {});
+  }
 };
 
 // onceNearEnd() calls `fn` once, `leadMs` before the video ends, or straight away
@@ -130,69 +146,47 @@ const playIntro = (whenDone) => {
   }, FADE_MS);
 };
 
-// rainConfetti() drops confetti from across the top of the screen for `ms`.
+// burstFromGift() fires confetti out of the point `origin` (page fractions):
+// one big burst, then a fountain that tapers off, for `ms` in all.
 
-const rainConfetti = (ms) => {
-  const end = Date.now() + ms;
-  (function frame() {
+const burstFromGift = (origin, ms) => {
+  const fire = (options) =>
     confetti({
-      particleCount: 3,
-      angle: 270,
-      spread: 40,
-      startVelocity: 10,
-      decay: 0.95,
-      gravity: 1.2,
-      ticks: 260,
-      origin: { x: Math.random(), y: -0.05 },
+      angle: 90,
+      ticks: 300,
+      scalar: 1.3, // a little bigger, to stand out on the sparkly photo
       zIndex: 20,
       disableForReducedMotion: true,
+      ...options,
+      origin: { ...origin }, // the library mutates the object it is given
     });
-    if (Date.now() < end) requestAnimationFrame(frame);
+
+  fire({ particleCount: 150, spread: 100, startVelocity: 55 });
+
+  const fountainEnd = Date.now() + ms * 0.6;
+  (function frame() {
+    fire({
+      particleCount: 3,
+      spread: 70,
+      startVelocity: 40 + Math.random() * 15,
+    });
+    if (Date.now() < fountainEnd) requestAnimationFrame(frame);
   })();
 };
 
-// showCard() brings in the birthday card while the music fades in.
+// showCard() brings in the birthday card and starts the montage and the song together.
 
 const showCard = () => {
-  music.loop = true;
-  fadeInAudio(music, 3000);
+  card.style.display = "flex";
 
-  frames[0].style.display = "flex";
+  playInSync();
+  if (cardVideo) cardVideo.addEventListener("ended", playInSync);
+  else music.loop = true;
+
   setTimeout(() => {
-    frames[0].classList.add("appear");
-    frames[0].style.opacity = "1";
+    card.classList.add("appear");
+    card.style.opacity = "1";
   }, 1500);
-};
-
-// playMessage() fades in the message video and plays it, then fades it out and
-// shows the card. Without a message video it shows the card straight away.
-
-const playMessage = () => {
-  if (!messageVideo) {
-    showCard();
-    return;
-  }
-
-  const fadeOut = onceNearEnd(messageVideo, () => {
-    messageVideo.classList.remove("message-video--visible");
-    setTimeout(() => {
-      frames[1].style.display = "none";
-      showCard();
-    }, FADE_MS);
-  });
-
-  frames[1].style.display = "flex";
-  frames[1].style.opacity = "1";
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() =>
-      messageVideo.classList.add("message-video--visible")
-    )
-  );
-
-  setTimeout(() => {
-    const playing = messageVideo.play();
-    if (playing) playing.catch(fadeOut);
-  }, FADE_MS);
 };
 
 //Animation Code
@@ -230,18 +224,30 @@ export const animate = function () {
       });
     } else if (button.classList.contains("gift")) {
       /*
-              When the gift is pressed, confetti rains while the room fades away to the balloons.
-              Then the message video plays, and after it the card appears as the music fades in.
+              When the gift is pressed, it pops open and confetti flies out of it while the room
+              fades away to the balloons. Then the card appears and the birthday montage and song
+              start together, looping in sync.
           */
 
-      prime(messageVideo);
-      prime(music);
+      unlockMusic();
 
-      transition(room);
+      const box = button.getBoundingClientRect();
+      const giftCentre = {
+        x: (box.left + box.width / 2) / window.innerWidth,
+        y: (box.top + box.height / 2) / window.innerHeight,
+      };
+
+      CTAtext.style.display = "none";
+      button.classList.add("gift--opening");
+      setTimeout(() => (button.style.display = "none"), GIFT_OPEN_MS);
+
+      room.classList.add("fade-in");
+      room.style.opacity = "0";
       setTimeout(() => (room.style.display = "none"), 2000);
 
-      rainConfetti(CONFETTI_MS);
-      setTimeout(playMessage, CONFETTI_MS);
+      // the confetti comes out as the lid "pops", partway through the open animation
+      setTimeout(() => burstFromGift(giftCentre, CONFETTI_MS), GIFT_OPEN_MS * 0.4);
+      setTimeout(showCard, CONFETTI_MS);
     }
   });
 };

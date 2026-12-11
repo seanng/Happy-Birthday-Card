@@ -1,11 +1,10 @@
 {
   "NAME": "Janet",
   "NICKNAME": "",
-  "PIC": "sample-pic.jpeg",
   "ROOM_BACKGROUND": "infinite-crystal.jpeg",
-  "HBD_MSG": "生日快樂！",
+  "HBD_MSG": "生日快樂湘評！\n這三個月，謝謝妳陪在我身邊。",
   "INTRO_VIDEO": "intro.mp4",
-  "MESSAGE_VIDEO": "",
+  "CARD_VIDEO": "janet-birthday-montage-web.mp4",
   "PASSWORD": "1210",
   "PASSWORD_HINT": "一個你一定知道的日子（MMDD）"
 }

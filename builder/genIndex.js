@@ -7,15 +7,17 @@ const genIndex = function (config, videos) {
   });
 
   const values = {
-    HBD_MSG: config.HBD_MSG || "生日快樂！",
+    // a "\n" in the greeting becomes a line break
+    HBD_MSG: (config.HBD_MSG || "生日快樂！").replace(/\n/g, "<br />"),
     NAME: config.NAME,
     NICKNAME: config.NICKNAME || config.NAME,
     PASSWORD_HINT: config.PASSWORD_HINT || "",
     INTRO_VIDEO: videos.intro
       ? `<video src="./intro.mp4" playsinline preload="auto"></video>`
       : "",
-    MESSAGE_VIDEO: videos.message
-      ? `<video class="message-video" src="./message.mp4" playsinline preload="auto"></video>`
+    // the montage has no sound, so it is muted: phones then let it start without a tap
+    CARD_VIDEO: videos.card
+      ? `<video src="./card.mp4" muted playsinline preload="auto"></video>`
       : "",
   };
 
