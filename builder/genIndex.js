@@ -15,9 +15,9 @@ const genIndex = function (config, videos) {
     INTRO_VIDEO: videos.intro
       ? `<video src="./intro.mp4" playsinline preload="auto"></video>`
       : "",
-    // the montage has no sound, so it is muted: phones then let it start without a tap
+    // the montage carries the birthday song, and loops with it
     CARD_VIDEO: videos.card
-      ? `<video src="./card.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>`
+      ? `<video src="./card.mp4" loop playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>`
       : "",
   };
 

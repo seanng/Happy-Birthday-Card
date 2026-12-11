@@ -21,8 +21,10 @@ const card = document.querySelector(".frame"),
 
 // Sfx files
 
-const light = document.querySelector(".switch-aud"),
-  music = document.querySelector(".hbd-aud");
+// The birthday song is the montage's own soundtrack, so the two always stay in
+// sync, and a phone on silent plays it like any video with sound.
+
+const light = document.querySelector(".switch-aud");
 
 const FADE_MS = 1000; // video fade in / out
 const CONFETTI_MS = 3000;
@@ -63,51 +65,25 @@ const prime = (media) => {
   media.currentTime = 0;
 };
 
-// unlockMusic() starts the birthday song silently. It is called inside the gift
-// click: a browser (an iPhone especially) only lets sound start from a tap, and
-// once the song is playing it may be unmuted later, when the card appears.
-
-const unlockMusic = () => {
-  music.muted = true;
-  const playing = music.play();
-  if (playing) playing.catch(() => {});
-};
-
-// playInSync() starts the song and the montage together from the beginning.
-// Both are 44s long; each time the montage ends, both restart together, so they
-// stay in sync.
-
-const playInSync = () => {
-  music.currentTime = 0;
-  music.muted = false;
-  const playing = music.play();
-  if (playing) playing.catch(() => {});
-
-  if (cardVideo) {
-    cardVideo.currentTime = 0;
-    const videoPlaying = cardVideo.play();
-    if (videoPlaying) videoPlaying.catch(() => {});
-  }
-};
-
-// resumeIfStopped() restarts the song (and montage) at the montage's position if
-// the browser stopped either one, or refused the sound to begin with. It runs on
-// any tap and whenever the page comes back into view, once the card is showing.
+// playMontage() starts the montage, with its song, from the beginning; it loops
+// by itself. resumeIfStopped() restarts it if the browser stopped it or refused
+// the sound, on any tap and whenever the page comes back into view.
 
 let cardShowing = false;
 
+const playMontage = () => {
+  if (!cardVideo) return;
+  cardVideo.currentTime = 0;
+  cardVideo.muted = false;
+  const playing = cardVideo.play();
+  if (playing) playing.catch(() => {});
+};
+
 const resumeIfStopped = () => {
-  if (!cardShowing) return;
-  if (cardVideo && cardVideo.paused && !cardVideo.ended) {
-    const videoPlaying = cardVideo.play();
-    if (videoPlaying) videoPlaying.catch(() => {});
-  }
-  if (music.paused) {
-    if (cardVideo) music.currentTime = cardVideo.currentTime;
-    music.muted = false;
-    const playing = music.play();
-    if (playing) playing.catch(() => {});
-  }
+  if (!cardShowing || !cardVideo || !cardVideo.paused) return;
+  cardVideo.muted = false;
+  const playing = cardVideo.play();
+  if (playing) playing.catch(() => {});
 };
 
 document.addEventListener("pointerdown", resumeIfStopped);
@@ -200,9 +176,7 @@ const showCard = () => {
   card.style.display = "flex";
 
   cardShowing = true;
-  playInSync();
-  if (cardVideo) cardVideo.addEventListener("ended", playInSync);
-  else music.loop = true;
+  playMontage();
 
   setTimeout(() => {
     card.classList.add("appear");
@@ -250,7 +224,8 @@ export const animate = function () {
               start together, looping in sync.
           */
 
-      unlockMusic();
+      // start-and-pause the montage inside the tap, so it may play with sound later
+      prime(cardVideo);
 
       const box = button.getBoundingClientRect();
       const giftCentre = {
